@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>بطاقتي | NDM REPAIR — زبـــونـــي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d12; --card: #141821; --border: #252d3d;
+      --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #f59e0b; --accent-dark: #ea580c; --sale: #0ea5e9; --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 18px 14px 40px; }
+    .hidden { display: none !important; }
+    .wrap { max-width: 440px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 20px; margin-bottom: 14px; }
+    .title { font-size: 1.35rem; font-weight: 800; text-align: center; }
+    .sub { font-size: 0.85rem; color: var(--accent); font-weight: 700; text-align: center; margin-bottom: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    .input {
+      width: 100%; background: #0f131c; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; color: #fff; font-size: 0.95rem;
+    }
+    .btn {
+      width: 100%; border: none; border-radius: 14px; padding: 12px;
+      font-weight: 800; font-size: 0.98rem; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #0b0d12;
+    }
+    .btn-ghost {
+      width: 100%; background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 12px; padding: 10px; margin-top: 10px; cursor: pointer; font-weight: 700;
+    }
+    .loyalty {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      border-radius: 22px; padding: 18px; color: #fff; margin-bottom: 14px;
+    }
+    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .slot {
+      aspect-ratio: 1 / 1; border-radius: 14px;
+      background: rgba(0,0,0,0.22); border: 1.5px dashed rgba(255,255,255,0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 800;
+    }
+    .slot.filled { background: rgba(11,13,18,0.85); border-style: solid; border-color: #fff; }
+    .slot.sale.filled { border-color: #7dd3fc; }
+    .slot small { font-size: 0.62rem; font-weight: 600; opacity: 0.9; direction: ltr; }
+    .slot.split-6 { padding: 0; overflow: hidden; display: flex; flex-direction: column; border-style: solid; border-color: #6ee7b7; }
+    .slot.split-6 .s6-half { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.66rem; font-weight: 800; padding: 2px; }
+    .slot.split-6 .s6-top { background: rgba(16,185,129,0.22); color: #d1fae5; border-bottom: 1px dashed rgba(255,255,255,0.3); }
+    .slot.split-6 .s6-top.discount { background: rgba(245,158,11,0.28); color: #fef3c7; }
+    .toast {
+      background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45);
+      color: #6ee7b7; border-radius: 14px; padding: 10px 12px; font-size: 0.85rem;
+      font-weight: 700; margin-bottom: 12px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="stampAlert" class="toast hidden"></div>
+
+    <!-- Registration View -->
+    <div id="regView" class="card">
+      <div class="title">NDM REPAIR</div>
+      <div class="sub">بطاقة الولاء الرقمية • زبـــونـــي</div>
+      <div class="field">
+        <label>الاسم الكامل</label>
+        <input id="custName" class="input" type="text" placeholder="أدخل اسمك الكامل" />
+      </div>
+      <div class="field">
+        <label>رقم الهاتف</label>
+        <input id="custPhone" class="input" type="tel" dir="ltr" placeholder="05xxxxxxxx" />
+      </div>
+      <button class="btn" type="button" onclick="registerCustomer()">إنشاء بطاقتي</button>
+    </div>
+
+    <!-- Card View -->
+    <div id="cardView" class="hidden">
+      <div class="loyalty">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:1.15rem;font-weight:800;" id="viewName"></div>
+            <div style="font-size:0.78rem;opacity:0.9;">NDM REPAIR • بطاقة الولاء</div>
+          </div>
+          <div style="font-size:1.1rem;font-weight:800;" id="viewCount">0/6</div>
+        </div>
+        <div class="slots" id="viewSlots"></div>
+      </div>
+
+      <div class="card" style="text-align:center;font-size:0.86rem;" id="viewStats"></div>
+      <button class="btn-ghost" type="button" onclick="logoutCustomer()">تسجيل الخروج / التبديل إلى حساب آخر</button>
+    </div>
+  </div>
+
+  <script>
+    var KEY_ID = 'ndm_repair_customer_id';
+    var KEY_DATA = 'ndm_repair_customer_self_v1';
+    var KEY_LAST_SCAN = 'ndm_repair_last_scan_ts';
+
+    function todayStr() {
+      var d = new Date();
+      return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+    }
+
+    function loadSelf() {
+      try { return JSON.parse(localStorage.getItem(KEY_DATA) || 'null'); } catch (e) { return null; }
+    }
+    function saveSelf(obj) {
+      localStorage.setItem(KEY_DATA, JSON.stringify(obj));
+      localStorage.setItem(KEY_ID, obj.id);
+    }
+
+    function showAlert(msg) {
+      var el = document.getElementById('stampAlert');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function applyUrlStampIfAny(user) {
+      var params = new URLSearchParams(window.location.search);
+      var st = params.get('stamp');
+      if (st !== 'repair' && st !== 'sale') return;
+
+      var now = Date.now();
+      var last = parseInt(localStorage.getItem(KEY_LAST_SCAN) || '0', 10);
+      if (now - last < 60 * 1000) {
+        showAlert('تم تسجيل ختمك قبل قليل! انتظر دقيقة قبل مسح كود جديد.');
+        return;
+      }
+
+      var emptyIdx = user.slots.findIndex(function(s) { return !s; });
+      if (emptyIdx === -1) {
+        showAlert('🎉 بطاقتك مكتملة 6/6! راجع المحل لاستلام هديتك.');
+        return;
+      }
+
+      user.slots[emptyIdx] = { type: st, date: todayStr() };
+      user.totalVisits = (user.totalVisits || 0) + 1;
+      if (st === 'repair') user.totalRepairs = (user.totalRepairs || 0) + 1;
+      else user.totalSales = (user.totalSales || 0) + 1;
+
+      saveSelf(user);
+      localStorage.setItem(KEY_LAST_SCAN, String(now));
+      showAlert(st === 'repair' ? '✅ تم تسجيل ختم تصليح 🪛 بنجاح!' : '✅ تم تسجيل ختم شراء 🛒 بنجاح!');
+    }
+
+    function renderCard(user) {
+      document.getElementById('regView').classList.add('hidden');
+      document.getElementById('cardView').classList.remove('hidden');
+      document.getElementById('viewName').textContent = user.name;
+      var filled = user.slots.filter(Boolean).length;
+      document.getElementById('viewCount').textContent = filled + '/6';
+      document.getElementById('viewSlots').innerHTML = user.slots.map(function(s, i) {
+        if (i === 5) {
+          var rType = (s && s.rewardType) ? s.rewardType : (localStorage.getItem('ndm_repair_reward_type_v1') || 'gift');
+          var rIcon = rType === 'discount' ? '🏷️' : '🎁';
+          var rLabel = rType === 'discount' ? 'تخفيض' : 'هدية';
+          var bText = s ? (s.type === 'repair' ? '🪛 تصليح' : '🛒 شراء') : 'ختم 6';
+          return '<div class="slot split-6">' +
+            '<div class="s6-half s6-top ' + (rType === 'discount' ? 'discount' : '') + '">' + rIcon + ' ' + rLabel + '</div>' +
+            '<div class="s6-half">' + bText + '</div>' +
+          '</div>';
+        }
+        if (!s) return '<div class="slot">' + (i + 1) + '</div>';
+        var isR = s.type === 'repair';
+        return '<div class="slot filled ' + (isR ? 'repair' : 'sale') + '">' +
+          '<div style="font-size:1.45rem;">' + (isR ? '🪛' : '🛒') + '</div>' +
+          '<div>' + (isR ? 'تصليح' : 'شراء') + '</div>' +
+          '<small>' + (s.date || '') + '</small></div>';
+      }).join('');
+      document.getElementById('viewStats').innerHTML =
+        'إجمالي تعاملاتك مع NDM REPAIR: <strong>' + (user.totalVisits || 0) + '</strong> مرة<br/>' +
+        '🪛 تصليح: ' + (user.totalRepairs || 0) + ' • 🛒 شراء: ' + (user.totalSales || 0);
+    }
+
+    function registerCustomer() {
+      var name = document.getElementById('custName').value.trim();
+      var phone = document.getElementById('custPhone').value.trim();
+      if (!name) return;
+      var user = {
+        id: 'cust_' + Date.now(),
+        name: name,
+        phone: phone,
+        slots: [null, null, null, null, null, null],
+        totalVisits: 0, totalRepairs: 0, totalSales: 0
+      };
+      saveSelf(user);
+      applyUrlStampIfAny(user);
+      renderCard(user);
+    }
+
+    function logoutCustomer() {
+      localStorage.removeItem(KEY_DATA);
+      localStorage.removeItem(KEY_ID);
+      location.reload();
+    }
+
+    var current = loadSelf();
+    if (current) {
+      applyUrlStampIfAny(current);
+      renderCard(current);
+    }
+  </script>
+</body>
+</html>

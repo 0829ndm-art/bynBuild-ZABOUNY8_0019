@@ -1,0 +1,12 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="#0b0d12" stroke="#f59e0b" stroke-width="20"/>
+  <text x="256" y="108" text-anchor="middle" fill="#f59e0b" font-size="52" font-weight="800" font-family="Cairo,sans-serif">NDM REPAIR</text>
+  <g transform="translate(256,264) rotate(-42)">
+    <rect x="-20" y="-120" width="40" height="140" rx="12" fill="#e5e7eb"/>
+    <polygon points="-28,-120 28,-120 16,-152 -16,-152" fill="#9ca3af"/>
+    <rect x="-42" y="10" width="84" height="112" rx="28" fill="#f59e0b"/>
+    <line x1="-16" y1="28" x2="-16" y2="104" stroke="#0b0d12" stroke-width="10" stroke-linecap="round"/>
+    <line x1="16" y1="28" x2="16" y2="104" stroke="#0b0d12" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <text x="256" y="452" text-anchor="middle" fill="#ffffff" font-size="60" font-weight="800" font-family="Cairo,sans-serif">زبـــونـــي</text>
+</svg>

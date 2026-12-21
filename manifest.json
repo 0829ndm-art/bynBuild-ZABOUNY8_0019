@@ -1,0 +1,18 @@
+{
+  "name": "زبـــونـــي — NDM REPAIR",
+  "short_name": "زبـــونـــي",
+  "description": "لوحة المالك وإدارة بطاقات الولاء لمحل NDM REPAIR",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d12",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
