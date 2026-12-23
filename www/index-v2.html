@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="application-name" content="زبـــونـــي" />
+  <meta name="apple-mobile-web-app-title" content="زبـــونـــي" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-512.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <title>زبـــونـــي | NDM REPAIR — لوحة المالك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141821;
+      --card-2: #1b2130;
+      --border: #252d3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-dark: #ea580c;
+      --sale: #0ea5e9;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hidden { display: none !important; }
+    button, input, textarea, select { font-family: inherit; }
+
+    /* PIN Lock Screen */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top, #1b1610 0%, #0b0d12 58%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(20, 24, 33, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .app-icon-svg {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 12px;
+      display: block;
+    }
+    .lock-title { font-size: 1.55rem; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
+    .lock-sub { color: var(--accent); font-weight: 700; font-size: 0.88rem; margin-top: 2px; }
+    .pin-hint { color: var(--muted); font-size: 0.78rem; margin-top: 8px; }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0 8px;
+    }
+    .pin-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #4b5563;
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+    }
+    .pin-error {
+      min-height: 20px;
+      font-size: 0.82rem;
+      color: var(--danger);
+      margin-bottom: 10px;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      direction: ltr;
+    }
+    .key-btn {
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .key-btn:active { transform: scale(0.95); background: #293246; }
+    .key-btn.action { font-size: 0.92rem; color: var(--accent); }
+    .unlock-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #0b0d12;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .forgot-pin-btn {
+      margin-top: 10px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+    .brand-logo img, .brand-logo svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand h1 { font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
+    .brand p { font-size: 0.72rem; color: var(--accent); font-weight: 700; }
+    .topbar-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Main Container */
+    .container { max-width: 760px; margin: 0 auto; padding: 14px 14px 24px; }
+    .banner-local {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .banner-local button {
+      background: transparent;
+      border: none;
+      color: #fde68a;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; margin-top: 2px; color: #fff; }
+    .kpi-val.amber { color: var(--accent); }
+    .kpi-val.sky { color: var(--sale); }
+    .kpi-val.green { color: var(--success); }
+
+    /* Loyalty Card Preview */
+    .loyalty-preview {
+      border-radius: 20px;
+      padding: 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.35);
+      margin-bottom: 12px;
+    }
+    .lp-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .lp-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lp-logo-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(0,0,0,0.22);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .lp-logo-box img, .lp-logo-box svg { width: 100%; height: 100%; object-fit: contain; }
+    .lp-slots {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .lp-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.22);
+      border: 1.5px dashed rgba(255,255,255,0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #0b0d12;
+    }
+    .btn-secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-sale {
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(14, 165, 233, 0.45);
+      color: #7dd3fc;
+    }
+    .btn-repair {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .btn-block { width: 100%; }
+
+    .input, .textarea {
+      width: 100%;
+      background: #0f131c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .input:focus, .textarea:focus { border-color: var(--accent); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+
+    /* Quick Actions */
+    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    /* Customer Cards */
+    .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .customer-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .customer-card:hover { border-color: var(--accent); }
+    .cc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cc-name { font-size: 1rem; font-weight: 800; }
+    .cc-phone { font-size: 0.8rem; color: var(--muted); direction: ltr; text-align: right; }
+    .cc-lifetime {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 9px;
+      padding: 4px 8px;
+      display: inline-block;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-new { background: rgba(156,163,175,0.18); color: #d1d5db; }
+    .badge-loyal { background: rgba(14,165,233,0.2); color: #7dd3fc; }
+    .badge-reward { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #0d1118;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-dark)); border-radius: 999px; }
+
+    /* Dual QR Plaque */
+    .plaque {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .plaque-header { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }
+    .plaque-logo { width: 46px; height: 46px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+    .plaque-logo img, .plaque-logo svg { width: 100%; height: 100%; object-fit: contain; }
+    .qr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .qr-box {
+      border-radius: 16px;
+      padding: 12px 10px;
+      border: 2.5px solid #f59e0b;
+      background: #fffbeb;
+    }
+    .qr-box.sale { border-color: #0ea5e9; background: #f0f9ff; }
+    .qr-box h4 { font-size: 0.92rem; font-weight: 800; margin-bottom: 8px; }
+    .qr-render {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 136px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    .qr-render img, .qr-render canvas { max-width: 100%; height: auto !important; }
+    .qr-url-mini { font-size: 0.65rem; color: #4b5563; word-break: break-all; direction: ltr; margin-bottom: 6px; }
+
+    /* Color Swatches */
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.08); }
+
+    /* Slider */
+    .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    /* Stamp Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 1.05rem; font-weight: 800; }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #fff;
+      cursor: pointer;
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .slot-card {
+      aspect-ratio: 1 / 1.05;
+      border-radius: 16px;
+      border: 2px dashed #3b4559;
+      background: #0f131c;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px;
+      text-align: center;
+    }
+    .slot-card.repair {
+      border: 2px solid var(--accent);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+    .slot-card.sale {
+      border: 2px solid var(--sale);
+      background: rgba(14, 165, 233, 0.15);
+      color: #bae6fd;
+    }
+    .slot-icon { font-size: 1.5rem; line-height: 1; }
+    .slot-label { font-size: 0.78rem; font-weight: 800; }
+    .slot-date { font-size: 0.65rem; opacity: 0.85; direction: ltr; }
+    .slot-card.split-6 {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 2px solid #10b981;
+      background: #0f131c;
+    }
+    .slot-6-half {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .slot-6-half.top {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-bottom: 1px dashed rgba(255,255,255,0.22);
+    }
+    .slot-6-half.top.discount {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+    }
+    .slot-6-half.bottom {
+      background: rgba(15, 19, 28, 0.9);
+      color: #cbd5e1;
+    }
+    .slot-6-half.bottom.repair {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+    .slot-6-half.bottom.sale {
+      background: rgba(14, 165, 233, 0.15);
+      color: #bae6fd;
+    }
+    .reward-banner {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    /* Broadcast Preview */
+    .phone-notif {
+      background: rgba(30, 35, 48, 0.95);
+      border: 1px solid #374151;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin: 12px 0;
+    }
+    .phone-notif-icon { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+    .phone-notif-icon img, .phone-notif-icon svg { width: 100%; height: 100%; object-fit: cover; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+    .history-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+    .history-item small { color: var(--muted); display: block; margin-top: 4px; font-size: 0.72rem; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(11, 13, 18, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .nav-btn .ni { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--accent); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      background: #1f2937;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .topbar, .bottom-nav, .no-print, #lockScreen, #toast, .banner-local { display: none !important; }
+      .container { max-width: 100% !important; padding: 0 !important; }
+      .panel { border: none !important; background: #fff !important; padding: 0 !important; }
+      .plaque { box-shadow: none !important; border: 2px solid #111 !important; margin: 0 !important; }
+      .qr-box button, .qr-url-mini { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN LOCK SCREEN -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <div id="lockIconWrap"></div>
+      <div class="lock-title">زبـــونـــي</div>
+      <div class="lock-sub">NDM REPAIR — لوحة المالك</div>
+      <div class="pin-hint" id="pinHintText">الرمز الافتراضي: 1234</div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-error" id="pinError"></div>
+      <div class="keypad">
+        <button class="key-btn" type="button" onclick="pressPin('1')">1</button>
+        <button class="key-btn" type="button" onclick="pressPin('2')">2</button>
+        <button class="key-btn" type="button" onclick="pressPin('3')">3</button>
+        <button class="key-btn" type="button" onclick="pressPin('4')">4</button>
+        <button class="key-btn" type="button" onclick="pressPin('5')">5</button>
+        <button class="key-btn" type="button" onclick="pressPin('6')">6</button>
+        <button class="key-btn" type="button" onclick="pressPin('7')">7</button>
+        <button class="key-btn" type="button" onclick="pressPin('8')">8</button>
+        <button class="key-btn" type="button" onclick="pressPin('9')">9</button>
+        <button class="key-btn action" type="button" onclick="clearPin()">مسح</button>
+        <button class="key-btn" type="button" onclick="pressPin('0')">0</button>
+        <button class="key-btn action" type="button" onclick="backspacePin()">⌫</button>
+      </div>
+      <button class="unlock-btn" type="button" onclick="submitPin()">دخول</button>
+      <button class="forgot-pin-btn" type="button" onclick="openResetPinModal()">نسيت الرمز؟ إعادة ضبط إلى 1234</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-logo" id="headerLogoWrap"></div>
+      <div>
+        <h1>زبـــونـــي</h1>
+        <p>NDM REPAIR</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" type="button" title="تغيير كلمة السر" onclick="openChangePinModal()">🔑</button>
+      <button class="icon-btn" type="button" title="قفل التطبيق" onclick="lockApp()">🔒</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="banner-local no-print" id="localBanner">
+      <span>وضع الحفظ المحلي نشط — جميع التغييرات تُحفظ على جهازك حتى تربط مفاتيح Firebase.</span>
+      <button type="button" onclick="document.getElementById('localBanner').classList.add('hidden')">×</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">إجمالي الزبائن</div>
+          <div class="kpi-val" id="kpiCustomers">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">إجمالي التعاملات</div>
+          <div class="kpi-val amber" id="kpiTotalVisits">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">🪛 إجمالي التصليحات</div>
+          <div class="kpi-val amber" id="kpiRepairs">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">🛒 إجمالي المشتريات</div>
+          <div class="kpi-val sky" id="kpiSales">0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>معاينة بطاقة الزبون</span>
+          <span class="badge badge-reward" id="kpiRewards">0 جاهزة للمكافأة</span>
+        </div>
+        <div class="loyalty-preview" id="dashCardPreview">
+          <div class="lp-top">
+            <div class="lp-logo-wrap">
+              <div class="lp-logo-box" id="dashLogoBox"></div>
+              <div>
+                <div style="font-weight:800;font-size:1.05rem;">NDM REPAIR</div>
+                <div style="font-size:0.75rem;opacity:0.9;" id="dashRewardLabel">المعاملة 6: 🎁 هدية</div>
+              </div>
+            </div>
+            <div style="font-weight:800;font-size:0.95rem;">4 / 6</div>
+          </div>
+          <div class="lp-slots">
+            <div class="lp-slot">🪛</div>
+            <div class="lp-slot">🛒</div>
+            <div class="lp-slot">🪛</div>
+            <div class="lp-slot">🪛</div>
+            <div class="lp-slot"></div>
+            <div class="lp-slot"></div>
+          </div>
+        </div>
+        <div class="quick-grid">
+          <button class="btn btn-primary" type="button" onclick="openAddCustomerModal()">+ إضافة زبون</button>
+          <button class="btn btn-secondary" type="button" onclick="switchTab('qr')">البلاكة و QR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CUSTOMERS -->
+    <section id="tab-customers" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>زبائنك الحقيقيين</span>
+          <button class="btn btn-primary" type="button" onclick="openAddCustomerModal()">+ إضافة زبون</button>
+        </div>
+        <div class="search-row">
+          <input id="searchInput" class="input" type="text" placeholder="ابحث بالاسم أو رقم الهاتف..." oninput="renderCustomers()" />
+        </div>
+        <div id="customersList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DUAL QR PLAQUE & CUSTOMIZATION -->
+    <section id="tab-qr" class="hidden">
+      <div class="panel">
+        <div class="panel-title no-print">
+          <span>البلاكة و QR (كودين للختم)</span>
+          <button class="btn btn-primary" type="button" onclick="window.print()">طباعة البلاكة</button>
+        </div>
+
+        <div class="field no-print">
+          <label>رابط صفحة الزبون (customer.html) بعد رفعه على GitHub Pages:</label>
+          <input id="baseUrlInput" class="input" type="url" dir="ltr" value="https://0829ndm-art.github.io/bynBuild-ZABOUNY8_0019/customer.html" oninput="updateQrCodes()" />
+        </div>
+
+        <div class="plaque">
+          <div class="plaque-header">
+            <div class="plaque-logo" id="plaqueLogoBox"></div>
+            <div style="text-align:right;">
+              <div style="font-size:1.2rem;font-weight:800;line-height:1.1;">NDM REPAIR</div>
+              <div style="font-size:0.78rem;color:#4b5563;font-weight:700;">اسكاني الكود بعد إتمام العملية للحصول على ختمك</div>
+            </div>
+          </div>
+
+          <div class="qr-grid">
+            <div class="qr-box">
+              <h4>🪛 كود التصليح</h4>
+              <div class="qr-render" id="qrRepair"></div>
+              <div class="qr-url-mini" id="urlRepairText"></div>
+              <button class="btn btn-repair btn-block no-print" type="button" onclick="copyText('urlRepairText','تم نسخ رابط التصليح')">نسخ رابط التصليح</button>
+            </div>
+            <div class="qr-box sale">
+              <h4>🛒 كود الشراء</h4>
+              <div class="qr-render" id="qrSale"></div>
+              <div class="qr-url-mini" id="urlSaleText"></div>
+              <button class="btn btn-sale btn-block no-print" type="button" onclick="copyText('urlSaleText','تم نسخ رابط الشراء')">نسخ رابط الشراء</button>
+            </div>
+          </div>
+          <div id="plaqueRewardFootnote" style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:0.78rem;font-weight:700;color:#334155;"></div>
+          <div class="no-print" style="margin-top:10px;">
+            <button class="btn btn-secondary btn-block" type="button" onclick="copyBaseUrl()">نسخ رابط التسجيل العام</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customization -->
+      <div class="panel no-print">
+        <div class="panel-title"><span>تخصيص الشعار ولون البطاقة</span></div>
+        <div class="field">
+          <label>شعار المحل (اختر صورة من المعرض):</label>
+          <input id="logoFileInput" type="file" accept="image/*" class="input" onchange="handleLogoUpload(event)" />
+        </div>
+        <div class="slider-row">
+          <button class="btn btn-secondary" type="button" onclick="adjustLogoSize(-6)">-</button>
+          <input id="logoSizeSlider" type="range" min="32" max="120" value="56" oninput="setLogoSize(this.value)" />
+          <button class="btn btn-secondary" type="button" onclick="adjustLogoSize(6)">+</button>
+          <span id="logoSizeVal" style="font-size:0.8rem;min-width:44px;text-align:center;">56px</span>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-danger" type="button" onclick="resetLogo()">حذف الشعار المخصص</button>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <label>لون بطاقة الزبون:</label>
+          <div class="swatches" id="colorSwatches"></div>
+          <div style="margin-top:10px;display:flex;align-items:center;gap:10px;">
+            <label style="margin:0;">لون مخصص:</label>
+            <input id="customColorPicker" type="color" value="#f59e0b" onchange="setCardColor(this.value)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Reward 6/6 Settings -->
+      <div class="panel no-print">
+        <div class="panel-title"><span>مكافأة المعاملة 6 (هدية أو تخفيض)</span></div>
+        <div class="quick-grid" style="margin-bottom:10px;">
+          <button class="btn btn-secondary" id="rewardBtnGift" type="button" onclick="setRewardType('gift')">🎁 هدية</button>
+          <button class="btn btn-secondary" id="rewardBtnDiscount" type="button" onclick="setRewardType('discount')">🏷️ تخفيض</button>
+        </div>
+        <div class="field">
+          <label>نوع الخدمة المشمولة بالمكافأة (تظهر في هامش البلاكة):</label>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            <button class="btn btn-secondary" id="rewardSvcRepair" type="button" onclick="setRewardService('repair')" style="font-size:0.8rem;padding:8px 6px;">🪛 تصليح</button>
+            <button class="btn btn-secondary" id="rewardSvcSale" type="button" onclick="setRewardService('sale')" style="font-size:0.8rem;padding:8px 6px;">🛒 شراء</button>
+            <button class="btn btn-secondary" id="rewardSvcBoth" type="button" onclick="setRewardService('both')" style="font-size:0.8rem;padding:8px 6px;">🪛+🛒 الكل</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>وصف المكافأة (يظهر في البطاقة وعند اكتمال 6/6):</label>
+          <input id="rewardTextInput" class="input" type="text" placeholder="مثال: تنظيف حاسوب مجاني أو تخفيض 20%" oninput="saveRewardText(this.value)" />
+        </div>
+        <div id="rewardPreviewPill" class="cc-lifetime" style="width:100%;text-align:center;"></div>
+      </div>
+
+      <!-- Sync & Backup (Phone / PC — Online & Offline) -->
+      <div class="panel no-print">
+        <div class="panel-title">
+          <span>المزامنة والنسخ الاحتياطي (هاتف / حاسوب)</span>
+          <span class="badge" id="syncStatusBadge" style="background:rgba(16,185,129,0.2);color:#6ee7b7;">متصل</span>
+        </div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;line-height:1.5;">
+          <strong>بدون أنترنت (أوفلاين):</strong> صدّر ملف البيانات وانقله للهاتف أو الحاسوب ثم استورده.<br/>
+          <strong>مع أنترنت (أونلاين):</strong> ضع مفاتيح Firebase لمزامنة تلقائية فورية بين أجهزتك.
+        </p>
+
+        <div style="font-size:0.8rem;font-weight:800;color:var(--accent);margin-bottom:6px;">مزامنة بدون أنترنت (ملف أوفلاين):</div>
+        <div class="quick-grid" style="margin-bottom:10px;">
+          <button class="btn btn-primary" type="button" onclick="exportSyncFile()">📤 تصدير ملف النسخة (JSON)</button>
+          <button class="btn btn-secondary" type="button" onclick="document.getElementById('importSyncInput').click()">📥 استيراد ملف النسخة</button>
+        </div>
+        <input id="importSyncInput" type="file" accept=".json,application/json" class="hidden" onchange="importSyncFile(event)" />
+
+        <div class="quick-grid" style="margin-bottom:12px;">
+          <button class="btn btn-secondary" type="button" onclick="copySyncCode()">📋 نسخ كود المزامنة</button>
+          <button class="btn btn-secondary" type="button" onclick="openPasteSyncModal()">🔑 لصق كود المزامنة</button>
+        </div>
+
+        <div style="font-size:0.8rem;font-weight:800;color:var(--sale);margin-bottom:6px;">مزامنة بالأنترنت (Firebase Firestore — اختياري):</div>
+        <div class="field">
+          <label>رابط/إعدادات Firebase (JSON):</label>
+          <textarea id="firebaseConfigInput" class="textarea" rows="3" dir="ltr" placeholder='{"apiKey":"...","projectId":"...","appId":"..."}'></textarea>
+        </div>
+        <div class="quick-grid" style="margin-bottom:8px;">
+          <button class="btn btn-sale" type="button" onclick="saveFirebaseConfig()">حفظ إعدادات Firebase</button>
+          <button class="btn btn-secondary" type="button" onclick="manualCloudCheck()">تحديث الحالة</button>
+        </div>
+        <div class="quick-grid">
+          <button class="btn btn-primary" type="button" onclick="pushToFirebase(true)">☁️ رفع الآن إلى السحابة</button>
+          <button class="btn btn-secondary" type="button" onclick="pullFromFirebase(true)">⬇️ سحب الآن من السحابة</button>
+        </div>
+        <div id="lastSyncText" style="font-size:0.72rem;color:var(--muted);margin-top:8px;">آخر مزامنة/نسخة: لم تتم بعد</div>
+      </div>
+
+      <!-- APK Tools -->
+      <div class="panel no-print">
+        <div class="panel-title"><span>إعدادات التطبيق والـ APK</span></div>
+        <div class="quick-grid">
+          <button class="btn btn-primary" type="button" onclick="downloadIconPng()">تحميل أيقونة التطبيق (PNG)</button>
+          <button class="btn btn-secondary" type="button" onclick="openChangePinModal()">تغيير كلمة السر (PIN)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BROADCAST -->
+    <section id="tab-broadcast" class="hidden">
+      <div class="panel">
+        <div class="panel-title"><span>إرسال رسالة لجميع الزبائن</span></div>
+        <div class="chip-row">
+          <button class="chip" type="button" onclick="setMsgTemplate('عرض خاص على صيانة الهواتف والحواسيب طيلة هذا الأسبوع!')">عرض صيانة</button>
+          <button class="chip" type="button" onclick="setMsgTemplate('تذكير: راك قريب تكمل 6 أختام وتدي هديتك من NDM REPAIR 🎁')">تذكير بالهدية</button>
+          <button class="chip" type="button" onclick="setMsgTemplate('وصلت إكسسوارات أصلية جديدة للمحل! مرحبا بيكم.')">وصول إكسسوارات</button>
+        </div>
+        <div class="field">
+          <label>نص الرسالة:</label>
+          <textarea id="broadcastText" class="textarea" rows="3" placeholder="اكتب رسالتك هنا..." oninput="updateBroadcastPreview()"></textarea>
+        </div>
+        <div class="phone-notif">
+          <div class="phone-notif-icon" id="notifIconWrap"></div>
+          <div>
+            <div style="font-weight:800;font-size:0.86rem;">NDM REPAIR • زبـــونـــي</div>
+            <div id="broadcastPreview" style="font-size:0.82rem;color:#d1d5db;">معاينة الإشعار ستظهر هنا...</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="button" onclick="sendBroadcast()">إرسال للجميع</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>سجل الرسائل المرسلة</span></div>
+        <div id="broadcastHistory"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav no-print">
+    <button class="nav-btn active" type="button" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="ni">🏠</span>لوحة التحكم</button>
+    <button class="nav-btn" type="button" data-tab="customers" onclick="switchTab('customers')"><span class="ni">👥</span>زبائنك</button>
+    <button class="nav-btn" type="button" data-tab="qr" onclick="switchTab('qr')"><span class="ni">▦</span>البلاكة و QR</button>
+    <button class="nav-btn" type="button" data-tab="broadcast" onclick="switchTab('broadcast')"><span class="ni">📣</span>الرسائل</button>
+  </nav>
+
+  <!-- MODAL: ADD CUSTOMER -->
+  <div id="addCustomerModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>إضافة زبون جديد</h3>
+        <button class="close-btn" type="button" onclick="closeModal('addCustomerModal')">×</button>
+      </div>
+      <div class="field">
+        <label>الاسم الكامل</label>
+        <input id="newCustName" class="input" type="text" placeholder="مثال: أمين بن علي" />
+      </div>
+      <div class="field">
+        <label>رقم الهاتف</label>
+        <input id="newCustPhone" class="input" type="tel" dir="ltr" placeholder="05xxxxxxxx" />
+      </div>
+      <button class="btn btn-primary btn-block" type="button" onclick="saveNewCustomer()">حفظ البطاقة</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOMER 6-SLOT CARD -->
+  <div id="stampModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="smCustName"></h3>
+          <div id="smCustPhone" style="font-size:0.78rem;color:var(--muted);direction:ltr;text-align:right;"></div>
+        </div>
+        <button class="close-btn" type="button" onclick="closeModal('stampModal')">×</button>
+      </div>
+
+      <div id="smLifetime" class="cc-lifetime" style="width:100%;text-align:center;margin-bottom:10px;"></div>
+      <div id="smRewardBanner" class="reward-banner hidden">🎉 مبروك! الزبون أكمل 6/6 ومكافأته جاهزة</div>
+
+      <div class="slots-grid" id="smSlotsGrid"></div>
+
+      <div class="quick-grid" style="margin-bottom:10px;">
+        <button class="btn btn-repair" type="button" onclick="quickStamp('repair')">+ ختم تصليح</button>
+        <button class="btn btn-sale" type="button" onclick="quickStamp('sale')">+ ختم شراء</button>
+      </div>
+      <div class="quick-grid">
+        <button class="btn btn-secondary" type="button" onclick="resetCurrentCard()">إعادة ضبط الكارت (6/6)</button>
+        <button class="btn btn-danger" type="button" onclick="deleteCurrentCustomer()">حذف الزبون</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SLOT CHOICE -->
+  <div id="slotChoiceModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:360px;">
+      <div class="modal-head">
+        <h3 id="slotChoiceTitle">واش دار الزبون في هذه الزيارة؟</h3>
+        <button class="close-btn" type="button" onclick="closeModal('slotChoiceModal')">×</button>
+      </div>
+
+      <!-- Slot 6 Split Section: Reward (Gift vs Discount) -->
+      <div id="slot6RewardSection" class="hidden" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--border);">
+        <div style="font-size:0.82rem;font-weight:800;color:#6ee7b7;margin-bottom:8px;">القسم 1 من الخانة 6: نوع المكافأة</div>
+        <div class="quick-grid">
+          <button class="btn btn-secondary" id="s6RewardGift" type="button" onclick="selectSlot6Reward('gift')">🎁 هدية</button>
+          <button class="btn btn-secondary" id="s6RewardDiscount" type="button" onclick="selectSlot6Reward('discount')">🏷️ تخفيض</button>
+        </div>
+        <div style="font-size:0.82rem;font-weight:800;color:var(--accent);margin:12px 0 2px;">القسم 2 من الخانة 6: نوع الختم</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-repair btn-block" type="button" onclick="applySlotChoice('repair')">🪛 تصليح</button>
+        <button class="btn btn-sale btn-block" type="button" onclick="applySlotChoice('sale')">🛒 شراء</button>
+        <button class="btn btn-danger btn-block" id="clearSlotBtn" type="button" onclick="applySlotChoice(null)">🗑️ مسح الختم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE PIN -->
+  <div id="changePinModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:360px;">
+      <div class="modal-head">
+        <h3>تغيير كلمة السر (PIN)</h3>
+        <button class="close-btn" type="button" onclick="closeModal('changePinModal')">×</button>
+      </div>
+      <div class="field">
+        <label>كلمة السر الحالية (4 أرقام)</label>
+        <input id="oldPinInput" class="input" type="password" maxlength="4" inputmode="numeric" />
+      </div>
+      <div class="field">
+        <label>كلمة السر الجديدة (4 أرقام)</label>
+        <input id="newPinInput" class="input" type="password" maxlength="4" inputmode="numeric" />
+      </div>
+      <div class="field">
+        <label>تأكيد كلمة السر الجديدة</label>
+        <input id="confirmPinInput" class="input" type="password" maxlength="4" inputmode="numeric" />
+      </div>
+      <div id="changePinErr" style="color:var(--danger);font-size:0.8rem;min-height:18px;margin-bottom:8px;"></div>
+      <button class="btn btn-primary btn-block" type="button" onclick="saveNewPin()">حفظ الرمز الجديد</button>
+    </div>
+  </div>
+
+  <!-- MODAL: RESET PIN -->
+  <div id="resetPinModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:340px;">
+      <div class="modal-head">
+        <h3>إعادة ضبط كلمة السر</h3>
+        <button class="close-btn" type="button" onclick="closeModal('resetPinModal')">×</button>
+      </div>
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">هل تريد إعادة ضبط رمز الدخول إلى الرمز الافتراضي <strong>1234</strong>؟</p>
+      <div class="quick-grid">
+        <button class="btn btn-primary" type="button" onclick="confirmResetPin()">نعم، إعادة الضبط</button>
+        <button class="btn btn-secondary" type="button" onclick="closeModal('resetPinModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PASTE SYNC CODE -->
+  <div id="pasteSyncModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-head">
+        <h3>لصق كود المزامنة</h3>
+        <button class="close-btn" type="button" onclick="closeModal('pasteSyncModal')">×</button>
+      </div>
+      <div class="field">
+        <label>الصق كود النسخة الاحتياطية الذي نسخته من جهازك الآخر (يتم دمج الزبائن بأمان):</label>
+        <textarea id="pasteSyncTextarea" class="textarea" rows="4" dir="ltr" placeholder="NDM_SYNC:..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" type="button" onclick="applyPastedSyncCode()">دمج واستيراد البيانات</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    // Safe storage wrapper for WebView / APK / file://
+    var memStore = {};
+    function sGet(k, fallback) {
+      try { var v = localStorage.getItem(k); return v !== null ? v : fallback; }
+      catch (e) { return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : fallback; }
+    }
+    function sSet(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+      memStore[k] = String(v);
+    }
+    function sRemove(k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+      delete memStore[k];
+    }
+
+    var KEYS = {
+      PIN: 'ndm_repair_owner_pin_v1',
+      CUSTOMERS: 'ndm_repair_admin_customers_v1',
+      BROADCASTS: 'ndm_repair_admin_broadcasts_v1',
+      LOGO: 'ndm_repair_custom_logo_v1',
+      LOGO_SIZE: 'ndm_repair_custom_logo_size_v1',
+      COLOR: 'ndm_repair_card_color_v1',
+      BASE_URL: 'ndm_repair_customer_base_url_v1',
+      REWARD_TYPE: 'ndm_repair_reward_type_v1',
+      REWARD_TEXT: 'ndm_repair_reward_text_v1',
+      REWARD_SERVICE: 'ndm_repair_reward_service_v1',
+      LAST_SYNC: 'ndm_repair_last_sync_v1',
+      FB_CONFIG: 'ndm_repair_firebase_config_v1'
+    };
+
+    var PRESET_COLORS = [
+      { name: 'برتقالي NDM', hex: '#f59e0b' },
+      { name: 'أزرق ملكي', hex: '#2563eb' },
+      { name: 'أخضر زمردي', hex: '#10b981' },
+      { name: 'بنفسجي أنيق', hex: '#8b5cf6' },
+      { name: 'أحمر قرمزي', hex: '#ef4444' },
+      { name: 'ذهبي فاخر', hex: '#ca8a04' }
+    ];
+
+    function defaultIconSvg(cls) {
+      return '<svg class="' + (cls || '') + '" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="3" y="3" width="114" height="114" rx="26" fill="#0b0d12" stroke="#f59e0b" stroke-width="5"/>' +
+        '<text x="60" y="25" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="800" font-family="Cairo,sans-serif">NDM REPAIR</text>' +
+        '<g transform="translate(60,62) rotate(-42)">' +
+          '<rect x="-5" y="-28" width="10" height="32" rx="3" fill="#e5e7eb"/>' +
+          '<polygon points="-7,-28 7,-28 4,-35 -4,-35" fill="#9ca3af"/>' +
+          '<rect x="-10" y="2" width="20" height="26" rx="7" fill="#f59e0b"/>' +
+          '<line x1="-4" y1="6" x2="-4" y2="24" stroke="#0b0d12" stroke-width="2.5" stroke-linecap="round"/>' +
+          '<line x1="4" y1="6" x2="4" y2="24" stroke="#0b0d12" stroke-width="2.5" stroke-linecap="round"/>' +
+        '</g>' +
+        '<text x="60" y="106" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" font-family="Cairo,sans-serif">زبـــونـــي</text>' +
+      '</svg>';
+    }
+
+    function getLogoHtml(cls) {
+      var custom = sGet(KEYS.LOGO, '');
+      if (custom) return '<img src="' + custom + '" alt="logo" />';
+      return defaultIconSvg(cls);
+    }
+
+    function todayStr() {
+      var d = new Date();
+      var dd = String(d.getDate()).padStart(2, '0');
+      var mm = String(d.getMonth() + 1).padStart(2, '0');
+      return dd + '/' + mm + '/' + d.getFullYear();
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(function() { t.classList.add('hidden'); }, 2400);
+    }
+
+    // State
+    var pinBuffer = '';
+    var customers = [];
+    var broadcasts = [];
+    var activeCustomerId = null;
+    var activeSlotIndex = null;
+
+    function loadState() {
+      try { customers = JSON.parse(sGet(KEYS.CUSTOMERS, '[]')) || []; } catch (e) { customers = []; }
+      customers.forEach(function(c) {
+        if (!Array.isArray(c.slots) || c.slots.length !== 6) c.slots = [null, null, null, null, null, null];
+        if (typeof c.totalRepairs !== 'number') c.totalRepairs = c.slots.filter(function(s){ return s && s.type === 'repair'; }).length;
+        if (typeof c.totalSales !== 'number') c.totalSales = c.slots.filter(function(s){ return s && s.type === 'sale'; }).length;
+        if (typeof c.totalVisits !== 'number') c.totalVisits = c.totalRepairs + c.totalSales;
+      });
+      try { broadcasts = JSON.parse(sGet(KEYS.BROADCASTS, '[]')) || []; } catch (e) { broadcasts = []; }
+      var savedUrl = sGet(KEYS.BASE_URL, '');
+      if (savedUrl) document.getElementById('baseUrlInput').value = savedUrl;
+    }
+
+    function saveCustomers() { sSet(KEYS.CUSTOMERS, JSON.stringify(customers)); }
+    function saveBroadcasts() { sSet(KEYS.BROADCASTS, JSON.stringify(broadcasts)); }
+
+    // PIN logic
+    function getSavedPin() { return sGet(KEYS.PIN, '1234'); }
+    function renderPinDots() {
+      var dots = document.querySelectorAll('#pinDots .pin-dot');
+      for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('filled', i < pinBuffer.length);
+    }
+    function pressPin(n) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += n;
+      document.getElementById('pinError').textContent = '';
+      renderPinDots();
+      if (pinBuffer.length === 4) setTimeout(submitPin, 120);
+    }
+    function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
+    function clearPin() { pinBuffer = ''; renderPinDots(); }
+    function submitPin() {
+      if (pinBuffer === getSavedPin()) {
+        document.getElementById('lockScreen').classList.add('hidden');
+        pinBuffer = '';
+        renderPinDots();
+        refreshAll();
+      } else {
+        document.getElementById('pinError').textContent = 'الرمز غير صحيح، حاول مرة أخرى';
+        pinBuffer = '';
+        renderPinDots();
+      }
+    }
+    function lockApp() {
+      pinBuffer = '';
+      renderPinDots();
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('lockScreen').classList.remove('hidden');
+    }
+    function openResetPinModal() { document.getElementById('resetPinModal').classList.remove('hidden'); }
+    function confirmResetPin() {
+      sSet(KEYS.PIN, '1234');
+      closeModal('resetPinModal');
+      document.getElementById('pinHintText').textContent = 'الرمز الافتراضي: 1234';
+      showToast('تمت إعادة ضبط الرمز إلى 1234');
+    }
+    function openChangePinModal() {
+      document.getElementById('oldPinInput').value = '';
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('confirmPinInput').value = '';
+      document.getElementById('changePinErr').textContent = '';
+      document.getElementById('changePinModal').classList.remove('hidden');
+    }
+    function saveNewPin() {
+      var o = document.getElementById('oldPinInput').value.trim();
+      var n = document.getElementById('newPinInput').value.trim();
+      var c = document.getElementById('confirmPinInput').value.trim();
+      var err = document.getElementById('changePinErr');
+      if (o !== getSavedPin()) { err.textContent = 'كلمة السر الحالية غير صحيحة'; return; }
+      if (!/^\d{4}$/.test(n)) { err.textContent = 'الرمز الجديد يجب أن يكون 4 أرقام'; return; }
+      if (n !== c) { err.textContent = 'التأكيد غير مطابق للرمز الجديد'; return; }
+      sSet(KEYS.PIN, n);
+      document.getElementById('pinHintText').textContent = 'تم تعيين رمز PIN خاص بك';
+      closeModal('changePinModal');
+      showToast('تم تغيير كلمة السر بنجاح');
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (document.getElementById('lockScreen').classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key)) pressPin(e.key);
+      else if (e.key === 'Backspace') backspacePin();
+      else if (e.key === 'Enter') submitPin();
+    });
+
+    // Tabs
+    function switchTab(name) {
+      ['dashboard', 'customers', 'qr', 'broadcast'].forEach(function(t) {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.nav-btn').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === name);
+      });
+      if (name === 'qr') updateQrCodes();
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // Brand / Color / Logo
+    function applyBranding() {
+      var size = parseInt(sGet(KEYS.LOGO_SIZE, '56'), 10) || 56;
+      var color = sGet(KEYS.COLOR, '#f59e0b');
+      var html = getLogoHtml();
+
+      document.getElementById('lockIconWrap').innerHTML = defaultIconSvg('app-icon-svg');
+      document.getElementById('headerLogoWrap').innerHTML = html;
+      document.getElementById('notifIconWrap').innerHTML = html;
+
+      var dashBox = document.getElementById('dashLogoBox');
+      dashBox.innerHTML = html;
+      dashBox.style.width = size + 'px';
+      dashBox.style.height = size + 'px';
+
+      var plaqueBox = document.getElementById('plaqueLogoBox');
+      plaqueBox.innerHTML = html;
+      plaqueBox.style.width = Math.min(size, 64) + 'px';
+      plaqueBox.style.height = Math.min(size, 64) + 'px';
+
+      document.getElementById('dashCardPreview').style.background = 'linear-gradient(135deg, ' + color + ', #111827)';
+      document.getElementById('logoSizeSlider').value = size;
+      document.getElementById('logoSizeVal').textContent = size + 'px';
+      document.getElementById('customColorPicker').value = color;
+
+      applyRewardUi();
+
+      var swWrap = document.getElementById('colorSwatches');
+      swWrap.innerHTML = '';
+      PRESET_COLORS.forEach(function(c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch' + (c.hex.toLowerCase() === color.toLowerCase() ? ' active' : '');
+        b.style.background = c.hex;
+        b.title = c.name;
+        b.onclick = function() { setCardColor(c.hex); };
+        swWrap.appendChild(b);
+      });
+    }
+
+    function handleLogoUpload(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        sSet(KEYS.LOGO, e.target.result);
+        applyBranding();
+        showToast('تم تحديث الشعار بنجاح');
+      };
+      reader.readAsDataURL(file);
+    }
+    function setLogoSize(v) {
+      var clamped = Math.max(32, Math.min(120, parseInt(v, 10) || 56));
+      sSet(KEYS.LOGO_SIZE, clamped);
+      applyBranding();
+    }
+    function adjustLogoSize(delta) {
+      var cur = parseInt(sGet(KEYS.LOGO_SIZE, '56'), 10) || 56;
+      setLogoSize(cur + delta);
+    }
+    function resetLogo() {
+      sRemove(KEYS.LOGO);
+      applyBranding();
+      showToast('تمت استعادة الأيقونة الافتراضية');
+    }
+    function getRewardConfig() {
+      var type = sGet(KEYS.REWARD_TYPE, 'gift');
+      var service = sGet(KEYS.REWARD_SERVICE, 'both');
+      var text = sGet(KEYS.REWARD_TEXT, type === 'discount' ? 'تخفيض 20% على المعاملة القادمة' : 'هدية مميزة من NDM REPAIR');
+      var svcLabel = service === 'repair' ? 'تصليح' : (service === 'sale' ? 'شراء' : 'تصليح أو شراء');
+      var svcIcon = service === 'repair' ? '🪛' : (service === 'sale' ? '🛒' : '🪛/🛒');
+      return {
+        type: type,
+        service: service,
+        svcLabel: svcLabel,
+        svcIcon: svcIcon,
+        text: text,
+        icon: type === 'discount' ? '🏷️' : '🎁',
+        label: type === 'discount' ? 'تخفيض' : 'هدية'
+      };
+    }
+    function applyRewardUi() {
+      var rc = getRewardConfig();
+      var gBtn = document.getElementById('rewardBtnGift');
+      var dBtn = document.getElementById('rewardBtnDiscount');
+      if (gBtn && dBtn) {
+        gBtn.className = 'btn ' + (rc.type === 'gift' ? 'btn-primary' : 'btn-secondary');
+        dBtn.className = 'btn ' + (rc.type === 'discount' ? 'btn-primary' : 'btn-secondary');
+      }
+      var sR = document.getElementById('rewardSvcRepair');
+      var sS = document.getElementById('rewardSvcSale');
+      var sB = document.getElementById('rewardSvcBoth');
+      if (sR && sS && sB) {
+        sR.className = 'btn ' + (rc.service === 'repair' ? 'btn-repair' : 'btn-secondary');
+        sS.className = 'btn ' + (rc.service === 'sale' ? 'btn-sale' : 'btn-secondary');
+        sB.className = 'btn ' + (rc.service === 'both' ? 'btn-primary' : 'btn-secondary');
+      }
+      var inp = document.getElementById('rewardTextInput');
+      if (inp && document.activeElement !== inp) inp.value = rc.text;
+      var pill = document.getElementById('rewardPreviewPill');
+      if (pill) pill.innerHTML = 'المكافأة 6: <strong>' + rc.icon + ' ' + rc.label + ' — ' + escapeHtml(rc.text) + '</strong><br/>الخدمة: <strong>' + rc.svcIcon + ' ' + rc.svcLabel + '</strong>';
+      var dashLbl = document.getElementById('dashRewardLabel');
+      if (dashLbl) dashLbl.textContent = 'المعاملة 6: ' + rc.icon + ' ' + rc.label + ' (' + rc.svcIcon + ' ' + rc.svcLabel + ')';
+      var pFoot = document.getElementById('plaqueRewardFootnote');
+      if (pFoot) pFoot.innerHTML = rc.icon + ' المعاملة 6: <strong>' + rc.label + '</strong> — ' + escapeHtml(rc.text) + ' <span style="color:#0f172a;">| نوع الخدمة: ' + rc.svcIcon + ' ' + rc.svcLabel + '</span>';
+    }
+    function setRewardType(t) {
+      sSet(KEYS.REWARD_TYPE, t);
+      var currentText = sGet(KEYS.REWARD_TEXT, '');
+      if (!currentText || currentText === 'هدية مميزة من NDM REPAIR' || currentText === 'تخفيض 20% على المعاملة القادمة') {
+        sSet(KEYS.REWARD_TEXT, t === 'discount' ? 'تخفيض 20% على المعاملة القادمة' : 'هدية مميزة من NDM REPAIR');
+      }
+      applyRewardUi();
+      showToast(t === 'discount' ? 'تم اختيار المكافأة: 🏷️ تخفيض' : 'تم اختيار المكافأة: 🎁 هدية');
+    }
+    function setRewardService(s) {
+      sSet(KEYS.REWARD_SERVICE, s);
+      applyRewardUi();
+      showToast(s === 'repair' ? 'المكافأة لخدمة: 🪛 تصليح' : (s === 'sale' ? 'المكافأة لخدمة: 🛒 شراء' : 'المكافأة لخدمة: تصليح أو شراء'));
+    }
+    function saveRewardText(v) {
+      sSet(KEYS.REWARD_TEXT, v.trim() || (getRewardConfig().type === 'discount' ? 'تخفيض 20% على المعاملة القادمة' : 'هدية مميزة من NDM REPAIR'));
+      applyRewardUi();
+    }
+
+    function setCardColor(hex) {
+      sSet(KEYS.COLOR, hex);
+      applyBranding();
+      showToast('تم تحديث لون البطاقة');
+    }
+
+    // KPIs
+    function renderKpis() {
+      var totalV = 0, totalR = 0, totalS = 0, rewards = 0;
+      customers.forEach(function(c) {
+        totalV += c.totalVisits || 0;
+        totalR += c.totalRepairs || 0;
+        totalS += c.totalSales || 0;
+        var filled = c.slots.filter(Boolean).length;
+        if (filled >= 6) rewards++;
+      });
+      document.getElementById('kpiCustomers').textContent = customers.length.toLocaleString('en-US');
+      document.getElementById('kpiTotalVisits').textContent = totalV.toLocaleString('en-US');
+      document.getElementById('kpiRepairs').textContent = totalR.toLocaleString('en-US');
+      document.getElementById('kpiSales').textContent = totalS.toLocaleString('en-US');
+      document.getElementById('kpiRewards').textContent = rewards + ' جاهزة للمكافأة';
+    }
+
+    // Customers
+    function openAddCustomerModal() {
+      document.getElementById('newCustName').value = '';
+      document.getElementById('newCustPhone').value = '';
+      document.getElementById('addCustomerModal').classList.remove('hidden');
+    }
+    function saveNewCustomer() {
+      var name = document.getElementById('newCustName').value.trim();
+      var phone = document.getElementById('newCustPhone').value.trim();
+      if (!name) { showToast('الرجاء إدخال اسم الزبون'); return; }
+      customers.unshift({
+        id: 'c_' + Date.now(),
+        name: name,
+        phone: phone || '—',
+        slots: [null, null, null, null, null, null],
+        totalVisits: 0,
+        totalRepairs: 0,
+        totalSales: 0
+      });
+      saveCustomers();
+      closeModal('addCustomerModal');
+      renderCustomers();
+      renderKpis();
+      switchTab('customers');
+      showToast('تمت إضافة الزبون بنجاح');
+    }
+
+    function renderCustomers() {
+      var q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      var list = document.getElementById('customersList');
+      var filtered = customers.filter(function(c) {
+        return c.name.toLowerCase().indexOf(q) !== -1 || (c.phone || '').toLowerCase().indexOf(q) !== -1;
+      });
+      if (!filtered.length) {
+        list.innerHTML = '<div style="text-align:center;padding:28px 12px;color:var(--muted);font-size:0.9rem;">لا يوجد زبائن بعد.<br/>اضغط <strong>+ إضافة زبون</strong> لإنشاء أول بطاقة حقيقية.</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(function(c) {
+        var filled = c.slots.filter(Boolean).length;
+        var badge = filled >= 6
+          ? '<span class="badge badge-reward">مكافأة جاهزة!</span>'
+          : (filled >= 3 ? '<span class="badge badge-loyal">وفي ' + filled + '/6</span>' : '<span class="badge badge-new">جديد ' + filled + '/6</span>');
+        var pct = Math.round((filled / 6) * 100);
+        return '<div class="customer-card" onclick="openStampModal(\'' + c.id + '\')">' +
+          '<div class="cc-top">' +
+            '<div>' +
+              '<div class="cc-name">' + escapeHtml(c.name) + '</div>' +
+              '<div class="cc-phone">' + escapeHtml(c.phone) + '</div>' +
+            '</div>' +
+            badge +
+          '</div>' +
+          '<div class="cc-lifetime">إجمالي التعاملات: <strong>' + (c.totalVisits || 0).toLocaleString('en-US') + '</strong> مرة (🪛 ' + (c.totalRepairs || 0).toLocaleString('en-US') + ' تصليح • 🛒 ' + (c.totalSales || 0).toLocaleString('en-US') + ' شراء)</div>' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function getActiveCustomer() {
+      return customers.find(function(c) { return c.id === activeCustomerId; }) || null;
+    }
+
+    function openStampModal(id) {
+      activeCustomerId = id;
+      renderStampModal();
+      document.getElementById('stampModal').classList.remove('hidden');
+    }
+
+    function renderStampModal() {
+      var c = getActiveCustomer();
+      if (!c) return;
+      document.getElementById('smCustName').textContent = c.name;
+      document.getElementById('smCustPhone').textContent = c.phone;
+      document.getElementById('smLifetime').innerHTML =
+        'إجمالي التعاملات: <strong>' + (c.totalVisits || 0).toLocaleString('en-US') + '</strong> مرة (🪛 ' +
+        (c.totalRepairs || 0).toLocaleString('en-US') + ' تصليح • 🛒 ' + (c.totalSales || 0).toLocaleString('en-US') + ' شراء)';
+
+      var filled = c.slots.filter(Boolean).length;
+      var rc = getRewardConfig();
+      var rBanner = document.getElementById('smRewardBanner');
+      rBanner.innerHTML = rc.icon + ' مبروك! الزبون أكمل 6/6 — المكافأة: <strong>' + rc.label + ' (' + escapeHtml(rc.text) + ')</strong> • ' + rc.svcIcon + ' ' + rc.svcLabel;
+      rBanner.classList.toggle('hidden', filled < 6);
+
+      var grid = document.getElementById('smSlotsGrid');
+      grid.innerHTML = c.slots.map(function(s, idx) {
+        if (idx === 5) {
+          var rType = (s && s.rewardType) ? s.rewardType : rc.type;
+          var rIcon = rType === 'discount' ? '🏷️' : '🎁';
+          var rLabel = rType === 'discount' ? 'تخفيض' : 'هدية';
+          var bottomCls = s ? (s.type === 'repair' ? 'repair' : 'sale') : '';
+          var bottomHtml = s
+            ? ((s.type === 'repair' ? '🪛 تصليح' : '🛒 شراء') + '<span class="slot-date" style="font-size:0.58rem;">' + escapeHtml(s.date || '') + '</span>')
+            : '+ نوع الختم';
+          return '<button type="button" class="slot-card split-6" onclick="openSlotChoice(5)">' +
+            '<div class="slot-6-half top ' + (rType === 'discount' ? 'discount' : '') + '">' + rIcon + ' ' + rLabel + '</div>' +
+            '<div class="slot-6-half bottom ' + bottomCls + '">' + bottomHtml + '</div>' +
+          '</button>';
+        }
+        if (!s) {
+          return '<button type="button" class="slot-card" onclick="openSlotChoice(' + idx + ')">' +
+            '<span class="slot-icon">+</span><span class="slot-label">خانة ' + (idx + 1) + '</span></button>';
+        }
+        var isR = s.type === 'repair';
+        return '<button type="button" class="slot-card ' + (isR ? 'repair' : 'sale') + '" onclick="openSlotChoice(' + idx + ')">' +
+          '<span class="slot-icon">' + (isR ? '🪛' : '🛒') + '</span>' +
+          '<span class="slot-label">' + (isR ? 'تصليح' : 'شراء') + '</span>' +
+          '<span class="slot-date">' + escapeHtml(s.date || '') + '</span></button>';
+      }).join('');
+    }
+
+    var pendingSlot6Reward = 'gift';
+    function updateSlot6RewardBtns() {
+      var g = document.getElementById('s6RewardGift');
+      var d = document.getElementById('s6RewardDiscount');
+      if (g && d) {
+        g.className = 'btn ' + (pendingSlot6Reward === 'gift' ? 'btn-primary' : 'btn-secondary');
+        d.className = 'btn ' + (pendingSlot6Reward === 'discount' ? 'btn-primary' : 'btn-secondary');
+      }
+    }
+    function selectSlot6Reward(rt) {
+      pendingSlot6Reward = rt;
+      updateSlot6RewardBtns();
+      var c = getActiveCustomer();
+      if (c && activeSlotIndex === 5 && c.slots[5]) {
+        c.slots[5].rewardType = rt;
+        saveCustomers();
+        renderStampModal();
+      }
+    }
+    function openSlotChoice(idx) {
+      activeSlotIndex = idx;
+      var c = getActiveCustomer();
+      var isSixth = (idx === 5);
+      document.getElementById('slotChoiceTitle').textContent = isSixth ? 'الخانة 6: المكافأة + نوع الختم' : 'واش دار الزبون في هذه الزيارة؟';
+      document.getElementById('slot6RewardSection').classList.toggle('hidden', !isSixth);
+      if (isSixth) {
+        pendingSlot6Reward = (c && c.slots[5] && c.slots[5].rewardType) ? c.slots[5].rewardType : getRewardConfig().type;
+        updateSlot6RewardBtns();
+      }
+      document.getElementById('clearSlotBtn').classList.toggle('hidden', !c || !c.slots[idx]);
+      document.getElementById('slotChoiceModal').classList.remove('hidden');
+    }
+
+    function applySlotChoice(newType) {
+      var c = getActiveCustomer();
+      if (!c || activeSlotIndex === null) return;
+      var prev = c.slots[activeSlotIndex];
+
+      if (newType === null) {
+        if (prev) {
+          if (prev.type === 'repair') c.totalRepairs = Math.max(0, (c.totalRepairs || 0) - 1);
+          if (prev.type === 'sale') c.totalSales = Math.max(0, (c.totalSales || 0) - 1);
+          c.totalVisits = Math.max(0, (c.totalVisits || 0) - 1);
+        }
+        c.slots[activeSlotIndex] = null;
+        showToast('تم مسح الختم');
+      } else {
+        if (!prev) {
+          if (newType === 'repair') c.totalRepairs = (c.totalRepairs || 0) + 1;
+          else c.totalSales = (c.totalSales || 0) + 1;
+          c.totalVisits = (c.totalVisits || 0) + 1;
+        } else if (prev.type !== newType) {
+          if (prev.type === 'repair') {
+            c.totalRepairs = Math.max(0, (c.totalRepairs || 0) - 1);
+            c.totalSales = (c.totalSales || 0) + 1;
+          } else {
+            c.totalSales = Math.max(0, (c.totalSales || 0) - 1);
+            c.totalRepairs = (c.totalRepairs || 0) + 1;
+          }
+        }
+        var slotObj = { type: newType, date: todayStr() };
+        if (activeSlotIndex === 5) slotObj.rewardType = pendingSlot6Reward;
+        c.slots[activeSlotIndex] = slotObj;
+        showToast(newType === 'repair' ? 'تم تسجيل ختم تصليح 🪛' : 'تم تسجيل ختم شراء 🛒');
+      }
+
+      saveCustomers();
+      closeModal('slotChoiceModal');
+      renderStampModal();
+      renderCustomers();
+      renderKpis();
+    }
+
+    function quickStamp(type) {
+      var c = getActiveCustomer();
+      if (!c) return;
+      var emptyIdx = c.slots.findIndex(function(s) { return !s; });
+      if (emptyIdx === -1) {
+        showToast('الكارت مكتمل 6/6! اضغط إعادة ضبط الكارت لبدء دورة جديدة');
+        return;
+      }
+      activeSlotIndex = emptyIdx;
+      applySlotChoice(type);
+    }
+
+    function resetCurrentCard() {
+      var c = getActiveCustomer();
+      if (!c) return;
+      c.slots = [null, null, null, null, null, null];
+      saveCustomers();
+      renderStampModal();
+      renderCustomers();
+      renderKpis();
+      showToast('تمت إعادة ضبط الكارت مع الحفاظ على إجمالي التعاملات');
+    }
+
+    function deleteCurrentCustomer() {
+      var c = getActiveCustomer();
+      if (!c) return;
+      customers = customers.filter(function(item) { return item.id !== c.id; });
+      saveCustomers();
+      closeModal('stampModal');
+      renderCustomers();
+      renderKpis();
+      showToast('تم حذف الزبون');
+    }
+
+    // QR Codes
+    function updateQrCodes() {
+      var base = (document.getElementById('baseUrlInput').value || '').trim();
+      sSet(KEYS.BASE_URL, base);
+      var sep = base.indexOf('?') === -1 ? '?' : '&';
+      var repairUrl = base + sep + 'stamp=repair';
+      var saleUrl = base + sep + 'stamp=sale';
+
+      document.getElementById('urlRepairText').textContent = repairUrl;
+      document.getElementById('urlSaleText').textContent = saleUrl;
+
+      var qrR = document.getElementById('qrRepair');
+      var qrS = document.getElementById('qrSale');
+      qrR.innerHTML = '';
+      qrS.innerHTML = '';
+
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrR, { text: repairUrl, width: 128, height: 128, colorDark: '#111827', colorLight: '#ffffff' });
+        new QRCode(qrS, { text: saleUrl, width: 128, height: 128, colorDark: '#111827', colorLight: '#ffffff' });
+      } else {
+        qrR.innerHTML = '<div style="font-size:0.75rem;color:#6b7280;">QR جاهز عند الاتصال بالإنترنت</div>';
+        qrS.innerHTML = '<div style="font-size:0.75rem;color:#6b7280;">QR جاهز عند الاتصال بالإنترنت</div>';
+      }
+    }
+
+    function copyText(elId, toastMsg) {
+      var txt = document.getElementById(elId).textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
+      showToast(toastMsg);
+    }
+    function copyBaseUrl() {
+      var txt = document.getElementById('baseUrlInput').value.trim();
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
+      showToast('تم نسخ رابط التسجيل');
+    }
+
+    // Download icon-512.png
+    function downloadIconPng() {
+      var canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0b0d12';
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 20;
+      ctx.strokeRect(20, 20, 472, 472);
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 52px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NDM REPAIR', 256, 108);
+
+      ctx.save();
+      ctx.translate(256, 260);
+      ctx.rotate(-0.73);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.fillRect(-20, -120, 40, 140);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-40, 10, 80, 110);
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 60px Cairo, sans-serif';
+      ctx.fillText('زبـــونـــي', 256, 452);
+
+      var a = document.createElement('a');
+      a.download = 'icon-512.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('تم تحميل icon-512.png');
+    }
+
+    // Broadcasts
+    function setMsgTemplate(txt) {
+      document.getElementById('broadcastText').value = txt;
+      updateBroadcastPreview();
+    }
+    function updateBroadcastPreview() {
+      var val = document.getElementById('broadcastText').value.trim();
+      document.getElementById('broadcastPreview').textContent = val || 'معاينة الإشعار ستظهر هنا...';
+    }
+    function sendBroadcast() {
+      var txt = document.getElementById('broadcastText').value.trim();
+      if (!txt) { showToast('اكتب رسالة أولاً'); return; }
+      broadcasts.unshift({ text: txt, date: todayStr(), count: customers.length });
+      saveBroadcasts();
+      document.getElementById('broadcastText').value = '';
+      updateBroadcastPreview();
+      renderBroadcasts();
+      showToast('تم حفظ وإرسال الرسالة إلى ' + customers.length + ' زبون');
+    }
+    function renderBroadcasts() {
+      var wrap = document.getElementById('broadcastHistory');
+      if (!broadcasts.length) {
+        wrap.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">لا توجد رسائل مرسلة بعد.</div>';
+        return;
+      }
+      wrap.innerHTML = broadcasts.map(function(b) {
+        return '<div class="history-item">' + escapeHtml(b.text) +
+          '<small>' + escapeHtml(b.date) + ' • عدد المستلمين: ' + b.count + '</small></div>';
+      }).join('');
+    }
+
+    // Sync & Backup (Offline JSON / Sync Code / Online Status & Firebase config)
+    function buildSyncPayload() {
+      return {
+        app: 'ndm_repair_zbouni',
+        version: 5,
+        exportedAt: new Date().toISOString(),
+        customers: customers,
+        broadcasts: broadcasts,
+        settings: {
+          color: sGet(KEYS.COLOR, '#f59e0b'),
+          logoSize: sGet(KEYS.LOGO_SIZE, '56'),
+          baseUrl: sGet(KEYS.BASE_URL, ''),
+          rewardType: sGet(KEYS.REWARD_TYPE, 'gift'),
+          rewardText: sGet(KEYS.REWARD_TEXT, ''),
+          rewardService: sGet(KEYS.REWARD_SERVICE, 'both')
+        }
+      };
+    }
+
+    function mergeSyncPayload(data) {
+      if (!data || !Array.isArray(data.customers)) {
+        showToast('ملف أو كود المزامنة غير صالح');
+        return false;
+      }
+      var byId = {};
+      customers.forEach(function(c) { byId[c.id] = c; });
+      data.customers.forEach(function(nc) {
+        if (!nc || !nc.id) return;
+        var existing = byId[nc.id];
+        if (!existing) {
+          byId[nc.id] = nc;
+        } else {
+          var exVisits = existing.totalVisits || 0;
+          var ncVisits = nc.totalVisits || 0;
+          if (ncVisits >= exVisits) byId[nc.id] = nc;
+        }
+      });
+      customers = Object.keys(byId).map(function(k) { return byId[k]; });
+      saveCustomers();
+
+      if (Array.isArray(data.broadcasts)) {
+        var bMap = {};
+        broadcasts.concat(data.broadcasts).forEach(function(b) {
+          if (b && b.text) bMap[b.date + '|' + b.text] = b;
+        });
+        broadcasts = Object.keys(bMap).map(function(k) { return bMap[k]; });
+        saveBroadcasts();
+      }
+
+      if (data.settings) {
+        if (data.settings.color) sSet(KEYS.COLOR, data.settings.color);
+        if (data.settings.logoSize) sSet(KEYS.LOGO_SIZE, data.settings.logoSize);
+        if (data.settings.baseUrl) sSet(KEYS.BASE_URL, data.settings.baseUrl);
+        if (data.settings.rewardType) sSet(KEYS.REWARD_TYPE, data.settings.rewardType);
+        if (data.settings.rewardText) sSet(KEYS.REWARD_TEXT, data.settings.rewardText);
+        if (data.settings.rewardService) sSet(KEYS.REWARD_SERVICE, data.settings.rewardService);
+      }
+
+      var stamp = todayStr() + ' ' + new Date().toTimeString().slice(0, 5);
+      sSet(KEYS.LAST_SYNC, stamp);
+      refreshAll();
+      return true;
+    }
+
+    function exportSyncFile() {
+      var payload = buildSyncPayload();
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'ndm_repair_backup_' + todayStr().replace(/\//g, '-') + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      var stamp = todayStr() + ' ' + new Date().toTimeString().slice(0, 5);
+      sSet(KEYS.LAST_SYNC, stamp);
+      updateSyncUi();
+      showToast('تم تصدير ملف النسخة الاحتياطية (أوفلاين)');
+    }
+
+    function importSyncFile(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var parsed = JSON.parse(e.target.result);
+          if (mergeSyncPayload(parsed)) showToast('تم استيراد ودمج البيانات بنجاح');
+        } catch (err) {
+          showToast('تعذّر قراءة ملف JSON');
+        }
+        ev.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function copySyncCode() {
+      try {
+        var jsonStr = JSON.stringify(buildSyncPayload());
+        var b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+        var code = 'NDM_SYNC:' + b64;
+        if (navigator.clipboard) navigator.clipboard.writeText(code).catch(function(){});
+        var stamp = todayStr() + ' ' + new Date().toTimeString().slice(0, 5);
+        sSet(KEYS.LAST_SYNC, stamp);
+        updateSyncUi();
+        showToast('تم نسخ كود المزامنة — الصقه في الجهاز الآخر');
+      } catch (e) {
+        showToast('حدث خطأ أثناء إنشاء الكود');
+      }
+    }
+
+    function openPasteSyncModal() {
+      document.getElementById('pasteSyncTextarea').value = '';
+      document.getElementById('pasteSyncModal').classList.remove('hidden');
+    }
+
+    function applyPastedSyncCode() {
+      var raw = (document.getElementById('pasteSyncTextarea').value || '').trim();
+      if (!raw) { showToast('الصق الكود أولاً'); return; }
+      try {
+        var b64 = raw.indexOf('NDM_SYNC:') === 0 ? raw.slice(9) : raw;
+        var jsonStr = decodeURIComponent(escape(atob(b64)));
+        var parsed = JSON.parse(jsonStr);
+        if (mergeSyncPayload(parsed)) {
+          closeModal('pasteSyncModal');
+          showToast('تم دمج البيانات من الكود بنجاح');
+        }
+      } catch (e) {
+        showToast('كود المزامنة غير صالح');
+      }
+    }
+
+    function saveFirebaseConfig() {
+      var raw = (document.getElementById('firebaseConfigInput').value || '').trim();
+      if (!raw) {
+        sRemove(KEYS.FB_CONFIG);
+        updateSyncUi();
+        showToast('تم مسح إعدادات Firebase (وضع محلي)');
+        return;
+      }
+      try {
+        JSON.parse(raw);
+        sSet(KEYS.FB_CONFIG, raw);
+        updateSyncUi();
+        showToast('تم حفظ إعدادات Firebase بنجاح');
+      } catch (e) {
+        showToast('تأكد من أن إعدادات Firebase بصيغة JSON صحيحة');
+      }
+    }
+
+    function manualCloudCheck() {
+      updateSyncUi();
+      showToast(navigator.onLine ? 'الاتصال بالأنترنت متاح' : 'أنت تعمل الآن بدون أنترنت (أوفلاين)');
+    }
+
+    // Live Firebase Firestore REST Sync (Push & Pull — works in classic script / APK WebView)
+    function parseFbConfig() {
+      var raw = sGet(KEYS.FB_CONFIG, '');
+      if (!raw) return null;
+      try {
+        var cfg = JSON.parse(raw);
+        if (cfg && cfg.projectId) return cfg;
+      } catch (e) {}
+      return null;
+    }
+
+    function fbDocUrl(cfg) {
+      var base = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(cfg.projectId) +
+                 '/databases/(default)/documents/ndm_repair_sync/main';
+      return cfg.apiKey ? (base + '?key=' + encodeURIComponent(cfg.apiKey)) : base;
+    }
+
+    function pushToFirebase(showAlerts) {
+      var cfg = parseFbConfig();
+      if (!cfg) {
+        if (showAlerts) showToast('أدخل واحفظ إعدادات Firebase (JSON) أولاً');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (showAlerts) showToast('أنت بدون أنترنت حالياً — تم الحفظ محلياً فقط');
+        return;
+      }
+      var payloadStr = JSON.stringify(buildSyncPayload());
+      var body = {
+        fields: {
+          payload: { stringValue: payloadStr },
+          updatedAt: { stringValue: new Date().toISOString() }
+        }
+      };
+      fetch(fbDocUrl(cfg), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var stamp = todayStr() + ' ' + new Date().toTimeString().slice(0, 5) + ' (سحابة ☁️)';
+        sSet(KEYS.LAST_SYNC, stamp);
+        updateSyncUi();
+        if (showAlerts) showToast('تم رفع البيانات إلى Firebase بنجاح ☁️');
+      }).catch(function(err) {
+        if (showAlerts) showToast('تعذر الرفع إلى Firebase — تأكد من المفاتيح وقواعد Firestore');
+      });
+    }
+
+    function pullCustomersCollection(cfg, showAlerts) {
+      var colUrl = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(cfg.projectId) +
+                   '/databases/(default)/documents/customers';
+      if (cfg.apiKey) colUrl += '?key=' + encodeURIComponent(cfg.apiKey);
+
+      return fetch(colUrl, { method: 'GET' })
+        .then(function(res) {
+          if (!res.ok) return 0;
+          return res.json();
+        })
+        .then(function(data) {
+          if (!data || !Array.isArray(data.documents)) return 0;
+          var addedCount = 0;
+          var byId = {};
+          var byPhone = {};
+          customers.forEach(function(c) {
+            byId[c.id] = c;
+            if (c.phone && c.phone !== '—') byPhone[String(c.phone).trim()] = c;
+          });
+
+          data.documents.forEach(function(doc) {
+            var docId = doc.name.split('/').pop();
+            var f = doc.fields || {};
+            var name = (f.name && f.name.stringValue) ? f.name.stringValue.trim() : '';
+            var phone = (f.phone && f.phone.stringValue) ? f.phone.stringValue.trim() : '—';
+            if (!name) return;
+
+            var existing = byId[docId] || (phone !== '—' ? byPhone[phone] : null);
+            if (!existing) {
+              var newCust = {
+                id: docId,
+                name: name,
+                phone: phone,
+                slots: [null, null, null, null, null, null],
+                totalVisits: 0,
+                totalRepairs: 0,
+                totalSales: 0
+              };
+              customers.unshift(newCust);
+              byId[docId] = newCust;
+              if (phone !== '—') byPhone[phone] = newCust;
+              addedCount++;
+            }
+          });
+
+          if (addedCount > 0) {
+            saveCustomers();
+            refreshAll();
+            if (showAlerts) showToast('تم جلب ' + addedCount + ' زبون جديد من صفحة التسجيل!');
+          }
+          return addedCount;
+        })
+        .catch(function() { return 0; });
+    }
+
+    function pullFromFirebase(showAlerts) {
+      var cfg = parseFbConfig();
+      if (!cfg) {
+        if (showAlerts) showToast('أدخل واحفظ إعدادات Firebase (JSON) أولاً');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (showAlerts) showToast('أنت بدون أنترنت حالياً — تعذر السحب');
+        return;
+      }
+
+      fetch(fbDocUrl(cfg), { method: 'GET' })
+        .then(function(res) {
+          if (res.status === 404) return null;
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function(doc) {
+          if (doc && doc.fields && doc.fields.payload && doc.fields.payload.stringValue) {
+            var parsed = JSON.parse(doc.fields.payload.stringValue);
+            mergeSyncPayload(parsed);
+          }
+          return pullCustomersCollection(cfg, showAlerts);
+        })
+        .then(function(addedCount) {
+          var stamp = todayStr() + ' ' + new Date().toTimeString().slice(0, 5) + ' (تم السحب ⬇️)';
+          sSet(KEYS.LAST_SYNC, stamp);
+          updateSyncUi();
+          if (showAlerts && !addedCount) {
+            showToast('تمت المزامنة — القائمة محدّثة بالكامل');
+          }
+        })
+        .catch(function() {
+          if (showAlerts) showToast('تعذر السحب من Firebase — تأكد من المفاتيح وقواعد Firestore');
+        });
+    }
+
+        // Auto-push silently when online and Firebase is configured
+    var __origSaveCustomers = saveCustomers;
+    saveCustomers = function() {
+      __origSaveCustomers();
+      if (navigator.onLine && parseFbConfig()) {
+        clearTimeout(window.__fbPushTimer);
+        window.__fbPushTimer = setTimeout(function() { pushToFirebase(false); }, 1500);
+      }
+    };
+
+    function updateSyncUi() {
+      var badge = document.getElementById('syncStatusBadge');
+      if (badge) {
+        if (navigator.onLine) {
+          badge.textContent = 'متصل';
+          badge.style.background = 'rgba(16,185,129,0.2)';
+          badge.style.color = '#6ee7b7';
+        } else {
+          badge.textContent = 'أوفلاين';
+          badge.style.background = 'rgba(245,158,11,0.2)';
+          badge.style.color = '#fde68a';
+        }
+      }
+      var last = sGet(KEYS.LAST_SYNC, '');
+      var lastEl = document.getElementById('lastSyncText');
+      if (lastEl) lastEl.textContent = 'آخر مزامنة/نسخة: ' + (last || 'لم تتم بعد');
+      var fbEl = document.getElementById('firebaseConfigInput');
+      if (fbEl && document.activeElement !== fbEl) fbEl.value = sGet(KEYS.FB_CONFIG, '');
+    }
+
+    window.addEventListener('online', function() {
+      updateSyncUi();
+      if (parseFbConfig()) pullFromFirebase(false);
+    });
+    window.addEventListener('offline', updateSyncUi);
+
+    function refreshAll() {
+      applyBranding();
+      renderKpis();
+      renderCustomers();
+      renderBroadcasts();
+      updateQrCodes();
+      updateSyncUi();
+    }
+
+    loadState();
+    applyBranding();
+    if (getSavedPin() !== '1234') {
+      document.getElementById('pinHintText').textContent = 'أدخل رمز الدخول الخاص بك';
+    }
+
+    // سحب تلقائي للزبائن الجدد عند فتح التطبيق وكل 15 ثانية
+    if (parseFbConfig() && navigator.onLine) {
+      pullFromFirebase(false);
+    }
+    setInterval(function() {
+      if (parseFbConfig() && navigator.onLine) {
+        pullCustomersCollection(parseFbConfig(), false);
+      }
+    }, 15000);
+  </script>
+</body>
+</html>
